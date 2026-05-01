@@ -1,0 +1,51 @@
+<div class="report-container">
+  <div class="page-header">
+    <h1>Monthly Summary Report</h1>
+    <p>{{ currentMonth }}</p>
+  </div>
+
+  <div class="summary-cards">
+    <div class="card">
+      <h3>Total Revenue</h3>
+      <div class="value">{{ getTotalCost() | currency }}</div>
+    </div>
+    <div class="card">
+      <h3>Total Quotes</h3>
+      <div class="value">{{ getTotalQuotes() }}</div>
+    </div>
+    <div class="card">
+      <h3>Active Carriers</h3>
+      <div class="value">{{ reports.length }}</div>
+    </div>
+  </div>
+
+  <div class="report-table" *ngIf="!loading; else loadingTemplate">
+    <h2>Carrier Performance</h2>
+    <div *ngIf="reports.length === 0" class="empty-state">
+      <p>No data available for the current month.</p>
+    </div>
+
+    <table *ngIf="reports.length > 0">
+      <thead>
+        <tr>
+          <th>Carrier Name</th>
+          <th>Total Cost</th>
+          <th>Average Weight (lbs)</th>
+          <th>Quote Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let report of reports">
+          <td>{{ report.carrierName }}</td>
+          <td>{{ report.totalCost | currency }}</td>
+          <td>{{ report.averageWeight | number:'1.2-2' }}</td>
+          <td>{{ report.quoteCount }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ng-template #loadingTemplate>
+    <div class="loading">Loading report...</div>
+  </ng-template>
+</div>

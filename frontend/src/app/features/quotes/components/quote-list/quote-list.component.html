@@ -1,0 +1,62 @@
+<div class="quote-list-container">
+  <div class="page-header">
+    <div>
+      <h1>Shipment Quotes</h1>
+      <p>Manage and view all shipment quotations</p>
+    </div>
+    <button class="btn-create" (click)="createNewQuote()">+ Create New Quote</button>
+  </div>
+
+  <div class="quote-list" *ngIf="!loading(); else loadingTemplate">
+    <div *ngIf="!quotes() || quotes().length === 0" class="empty-state">
+      <p>No quotes found. Create your first quote to get started!</p>
+    </div>
+
+    <div class="quote-table" *ngIf="quotes() && quotes().length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Carrier</th>
+            <th>Origin</th>
+            <th>Destination</th>
+            <th>Weight (lbs)</th>
+            <th>Total Cost</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let quote of quotes()">
+            <td>{{ quote.carrierName }}</td>
+            <td>{{ quote.originZipCode }}</td>
+            <td>{{ quote.destinationZipCode }}</td>
+            <td>{{ quote.weight | number:'1.2-2' }}</td>
+            <td>{{ quote.totalCost | currency }}</td>
+            <td>{{ quote.createdAt | date:'short' }}</td>
+            <td>
+              <button class="btn-delete" (click)="deleteQuote(quote.id, $event)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="pagination() && pagination()!.totalPages > 1">
+      <button 
+        (click)="onPageChange(pagination()!.pageNumber - 1)" 
+        [disabled]="!pagination()!.hasPreviousPage">
+        Previous
+      </button>
+      <span>Page {{ pagination()!.pageNumber }} of {{ pagination()!.totalPages }}</span>
+      <button 
+        (click)="onPageChange(pagination()!.pageNumber + 1)" 
+        [disabled]="!pagination()!.hasNextPage">
+        Next
+      </button>
+    </div>
+  </div>
+
+  <ng-template #loadingTemplate>
+    <div class="loading">Loading quotes...</div>
+  </ng-template>
+</div>

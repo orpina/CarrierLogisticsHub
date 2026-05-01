@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CarrierLogisticsHub.Api/CarrierLogisticsHub.Api.csproj" />
+  <Project Path="CarrierLogisticsHub.Application/CarrierLogisticsHub.Application.csproj" />
+  <Project Path="CarrierLogisticsHub.Domain/CarrierLogisticsHub.Domain.csproj" />
+  <Project Path="CarrierLogisticsHub.Infrastructure/CarrierLogisticsHub.Infrastructure.csproj" />
+</Solution>

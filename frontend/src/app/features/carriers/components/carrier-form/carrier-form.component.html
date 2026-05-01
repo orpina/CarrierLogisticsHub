@@ -1,0 +1,56 @@
+<div class="carrier-form-container">
+  <div class="form-header">
+    <h1>Add New Carrier</h1>
+    <p>Create a new shipping carrier</p>
+  </div>
+
+  <form [formGroup]="carrierForm" (ngSubmit)="onSubmit()" class="carrier-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="name">Carrier Name *</label>
+        <input
+          type="text"
+          id="name"
+          formControlName="name"
+          placeholder="Enter carrier name"
+          [class.error]="carrierForm.get('name')?.invalid && carrierForm.get('name')?.touched">
+        <span class="error-message" *ngIf="carrierForm.get('name')?.invalid && carrierForm.get('name')?.touched">
+          {{ getErrorMessage('name') }}
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="baseRate">Base Rate ($/lb) *</label>
+        <input
+          type="number"
+          id="baseRate"
+          formControlName="baseRate"
+          placeholder="Enter base rate"
+          step="0.01"
+          min="0.01"
+          [class.error]="carrierForm.get('baseRate')?.invalid && carrierForm.get('baseRate')?.touched">
+        <span class="error-message" *ngIf="carrierForm.get('baseRate')?.invalid && carrierForm.get('baseRate')?.touched">
+          {{ getErrorMessage('baseRate') }}
+        </span>
+      </div>
+
+      <div class="form-group full-width">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive">
+          <span>Active Carrier</span>
+        </label>
+        <p class="help-text">Active carriers will be available for quote creation</p>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="loading()">
+        Cancel
+      </button>
+      <button type="submit" class="btn-submit" [disabled]="loading()">
+        <span *ngIf="!loading()">Create Carrier</span>
+        <span *ngIf="loading()">Creating...</span>
+      </button>
+    </div>
+  </form>
+</div>

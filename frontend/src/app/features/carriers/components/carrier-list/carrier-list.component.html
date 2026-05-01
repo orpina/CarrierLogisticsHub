@@ -1,0 +1,67 @@
+<div class="carrier-list-container">
+  <div class="page-header">
+    <div>
+      <h1>Carriers</h1>
+      <p>Manage your shipping carriers</p>
+    </div>
+    <button class="btn-create" (click)="createNewCarrier()">+ Add New Carrier</button>
+  </div>
+
+  <div class="carrier-list" *ngIf="!loading(); else loadingTemplate">
+    <div *ngIf="!carriers() || carriers().length === 0" class="empty-state">
+      <p>No carriers found. Add your first carrier to get started!</p>
+    </div>
+
+    <div class="carrier-table" *ngIf="carriers() && carriers().length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Base Rate ($/lb)</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let carrier of carriers()">
+            <td class="carrier-name">{{ carrier.name }}</td>
+            <td>{{ carrier.baseRate | currency }}</td>
+            <td>
+              <span class="status-badge" [class.active]="carrier.isActive" [class.inactive]="!carrier.isActive">
+                {{ carrier.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>{{ carrier.createdAt | date:'short' }}</td>
+            <td>
+              <button class="btn-delete" (click)="deleteCarrier(carrier.id, $event)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="pagination() && pagination()!.totalPages > 1">
+      <button 
+        (click)="onPageChange(pagination()!.pageNumber - 1)" 
+        [disabled]="!pagination()!.hasPreviousPage">
+        Previous
+      </button>
+      <span class="page-info">
+        Page {{ pagination()!.pageNumber }} of {{ pagination()!.totalPages }}
+      </span>
+      <button 
+        (click)="onPageChange(pagination()!.pageNumber + 1)" 
+        [disabled]="!pagination()!.hasNextPage">
+        Next
+      </button>
+    </div>
+  </div>
+
+  <ng-template #loadingTemplate>
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading carriers...</p>
+    </div>
+  </ng-template>
+</div>

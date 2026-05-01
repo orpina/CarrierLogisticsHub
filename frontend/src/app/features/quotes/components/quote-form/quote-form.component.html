@@ -1,0 +1,92 @@
+<div class="quote-form-container">
+  <div class="page-header">
+    <h1>Create New Quote</h1>
+    <p>Generate a shipment quote based on weight and carrier</p>
+  </div>
+
+  <div class="form-card">
+    <form [formGroup]="quoteForm" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="carrierId">Carrier *</label>
+          <select id="carrierId" formControlName="carrierId" class="form-control">
+            <option value="">Select a carrier</option>
+            <option *ngFor="let carrier of carriers()" [value]="carrier.id">
+              {{ carrier.name }} ({{ carrier.baseRate | currency }}/lb)
+            </option>
+          </select>
+          <div *ngIf="quoteForm.get('carrierId')?.invalid && quoteForm.get('carrierId')?.touched" class="error">
+            Please select a carrier
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="originZipCode">Origin ZIP Code *</label>
+          <input 
+            id="originZipCode" 
+            type="text" 
+            formControlName="originZipCode" 
+            placeholder="12345"
+            maxlength="5"
+            class="form-control">
+          <div *ngIf="quoteForm.get('originZipCode')?.invalid && quoteForm.get('originZipCode')?.touched" class="error">
+            <span *ngIf="quoteForm.get('originZipCode')?.errors?.['required']">Origin ZIP code is required</span>
+            <span *ngIf="quoteForm.get('originZipCode')?.errors?.['pattern']">Must be 5 digits</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="destinationZipCode">Destination ZIP Code *</label>
+          <input 
+            id="destinationZipCode" 
+            type="text" 
+            formControlName="destinationZipCode" 
+            placeholder="67890"
+            maxlength="5"
+            class="form-control">
+          <div *ngIf="quoteForm.get('destinationZipCode')?.invalid && quoteForm.get('destinationZipCode')?.touched" class="error">
+            <span *ngIf="quoteForm.get('destinationZipCode')?.errors?.['required']">Destination ZIP code is required</span>
+            <span *ngIf="quoteForm.get('destinationZipCode')?.errors?.['pattern']">Must be 5 digits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="weight">Weight (lbs) *</label>
+          <input 
+            id="weight" 
+            type="number" 
+            formControlName="weight" 
+            placeholder="0.00"
+            step="0.01"
+            min="0.01"
+            class="form-control">
+          <div *ngIf="quoteForm.get('weight')?.invalid && quoteForm.get('weight')?.touched" class="error">
+            <span *ngIf="quoteForm.get('weight')?.errors?.['required']">Weight is required</span>
+            <span *ngIf="quoteForm.get('weight')?.errors?.['min']">Weight must be greater than 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="estimated-cost" *ngIf="estimatedCost() > 0">
+        <h3>Estimated Total Cost</h3>
+        <div class="cost-display">
+          {{ estimatedCost() | currency }}
+        </div>
+        <p class="cost-note">This is a real-time calculation based on carrier base rate × weight</p>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="loading()">
+          Cancel
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="quoteForm.invalid || loading()">
+          {{ loading() ? 'Creating...' : 'Create Quote' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

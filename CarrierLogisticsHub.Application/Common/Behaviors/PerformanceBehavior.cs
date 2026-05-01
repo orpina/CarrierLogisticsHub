@@ -1,0 +1,36 @@
+using System.Diagnostics;
+using MediatR;
+using Microsoft.Extensions.Logging;
+
+namespace CarrierLogisticsHub.Application.Common.Behaviors;
+
+/// <summary>
+/// Pipeline behavior for monitoring request performance
+/// </summary>
+public class PerformanceBehavior<TRequest, TResponse>(ILogger<PerformanceBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : IRequest<TResponse>
+{
+    private readonly ILogger<PerformanceBehavior<TRequest, TResponse>> _logger = logger;
+    private readonly Stopwatch _timer = new();
+
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    {
+        _timer.Start();
+
+        var response = await next(cancellationToken);
+
+        _timer.Stop();
+
+        var elapsedMilliseconds = _timer.ElapsedMilliseconds;
+
+        if (elapsedMilliseconds > 500)
+        {
+            var requestName = typeof(TRequest).Name;
+
+            _logger.LogWarning("Long Running Request: {RequestName} ({ElapsedMilliseconds} ms)",
+                requestName, elapsedMilliseconds);
+        }
+
+        return response;
+    }
+}
